@@ -518,7 +518,7 @@ var tabbarSetHidden = function(){};
 
 const pl=n=>{const m=n%100,d=n%10;return n+" "+((m>10&&m<20)?"слов":d===1?"слово":(d>1&&d<5)?"слова":"слов")};
 /* ===== ДАННЫЕ УРОКОВ: a1lessonsdata.json … c lessonsdata + vocab.json ===== */
-const CFG={GROQ_KEY:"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",GROQ_MODEL:"openai/gpt-oss-120b",USER_NAME:"Delaney",DATA_DIR:""};
+const CFG={GROQ_KEY:"PASTE_GROQ_KEY_HERE",GROQ_MODEL:"openai/gpt-oss-20b",USER_NAME:"Delaney",DATA_DIR:""};
 window.CFG=CFG;window.LESSON_DB={};window.VOCAB={};
 const LVK=["a1","a2","b1","b2","c"],PKEY="fr-progress-v1";
 const getProg=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||{}}catch(_){return{}}};
@@ -1337,7 +1337,24 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
   const CK='<svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   $('#lpX').innerHTML=XS;$('#lpSClose').innerHTML=XS;
   let L=null,steps=[],idx=0,st={r:0,rt:0,q:0,qo:0,chat:0};
-  function speak(t,btn){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.88;const v=ss.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;
+  /* готовые mp3: audio/index.json = { "фраза": "файл.mp3" }; если файла нет — встроенный голос */
+  let AUDIO={},player=null,sayBtn=null;
+  fetch((CFG.DATA_DIR||'')+'audio/index.json').then(r=>r.ok?r.json():{}).then(j=>AUDIO=j).catch(()=>{});
+  /* iPhone: плеер надо один раз запустить прямо из касания, иначе автоозвучка блокируется */
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+  const unlock=()=>{removeEventListener('click',unlock,true);if(player&&player.src)return;player=player||new Audio();
+    player.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';player.play().catch(()=>{})};
+  addEventListener('click',unlock,true);
+  const unsay=()=>{if(sayBtn)sayBtn.classList.remove('say');sayBtn=null};
+  function stopSpeak(){if(player)player.pause();unsay();try{speechSynthesis.cancel()}catch(_){}}
+  function speak(t,btn){
+    stopSpeak();const f=AUDIO[String(t).trim()];if(!f)return tts(t,btn);
+    player=player||new Audio();player.src=(CFG.DATA_DIR||'')+'audio/'+f;
+    if(btn){sayBtn=btn;btn.classList.add('say')}
+    player.onended=unsay;
+    player.play().catch(e=>{unsay();if(e.name!=='AbortError'&&e.name!=='NotAllowedError')tts(t,btn)});
+  }
+  function tts(t,btn){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.88;const v=ss.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;
     if(btn){u.onstart=()=>btn.classList.add('say');u.onend=u.onerror=()=>btn.classList.remove('say')}ss.speak(u)}catch(_){}}
   window.speak=speak;
   function gl(root){root.querySelectorAll('.glass').forEach(e=>{glassify(e,{light:!e.classList.contains('full')});if(e.classList.contains('jl'))jelly(e,{press:1.05,follow:.15,lim:.1})})}
@@ -1419,7 +1436,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
     st={r:0,rt:0,q:0,qo:0,chat:0};body.innerHTML="";fill.style.width="0%";
     lp.classList.add("on");show(0);
   }
-  function closePlayer(){lp.classList.remove('on');closeSheet();try{speechSynthesis.cancel()}catch(_){}setTimeout(()=>{if(!lp.classList.contains('on'))body.innerHTML=''},650)}
+  function closePlayer(){lp.classList.remove('on');closeSheet();stopSpeak();setTimeout(()=>{if(!lp.classList.contains('on'))body.innerHTML=''},650)}
   $('#lpX').addEventListener('click',()=>{
     if(steps[idx]&&steps[idx].t==='done')return closePlayer();
     showAlert({title:'выйти из урока?',message:'прогресс этого урока не сохранится.',buttons:[{label:'продолжить',style:'default'},{label:'выйти',style:'destructive',onClick:closePlayer}]})});
@@ -1435,7 +1452,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
 (function(){
   const host=document.getElementById('myScreen'),KEY='fr-profile-v1';
   try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&p.name)CFG.USER_NAME=p.name}catch(_){}
-  host.innerHTML=`<div class="pf"><div class="pf-av" id="pfAv"></div><h1 class="pf-h">Профиль</h1><div class="pf-card"><label for="pfName">Как тебя зовут</label><input id="pfName" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"></div><div class="pf-note">Это имя используется в уроках: в переписке собеседник будет обращаться к тебе по имени.</div><div class="pf-soon"><b>Скоро здесь будет всё</b><span>статистика занятий, серия дней, достижения, напоминания и настройки.</span></div></div>`;
+  host.innerHTML=`<div class="pf"><div class="pf-av" id="pfAv"></div><h1 class="pf-h">профиль</h1><div class="pf-card"><label for="pfName">Как тебя зовут</label><input id="pfName" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"></div><div class="pf-note">Это имя используется в уроках: в переписке собеседник будет обращаться к тебе по имени.</div><div class="pf-soon"><b>Скоро здесь будет всё</b><span>статистика занятий, серия дней, достижения, напоминания и настройки.</span></div></div>`;
   const inp=host.querySelector('#pfName'),av=host.querySelector('#pfAv');
   const paint=()=>{av.textContent=(CFG.USER_NAME||'?').trim().charAt(0).toUpperCase()};
   inp.value=CFG.USER_NAME;paint();
