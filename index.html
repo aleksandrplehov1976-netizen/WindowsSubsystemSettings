@@ -1470,7 +1470,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
   try{hist=JSON.parse(localStorage.getItem(KEY))||[]}catch(_){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(hist.slice(-40)))}catch(_){}};
   const add=(t,me)=>{const d=document.createElement('div');d.className='fc-b'+(me?' me':'');d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d};
-  const draw=()=>{box.innerHTML='';add('salut. знаешь, почему по-французски 80 это «четыре двадцатки»? спроси про это или про что угодно своё');hist.forEach(m=>add(m.content,m.role==='user'))};
+  const draw=()=>{box.innerHTML='';add('salut. я твой крутой ландо норрис репетитор 2026 по французскому языку ФАЯНСОВЫЙ комбинат и я ненавижу тео марсо');hist.forEach(m=>add(m.content,m.role==='user'))};
   draw();
   root.querySelector('.fc-new').onclick=()=>{gen++;busy=false;hist=[];save();draw()};
   inp.addEventListener('focus',()=>{root.classList.add('typing');tabbarSetHidden(true)});
