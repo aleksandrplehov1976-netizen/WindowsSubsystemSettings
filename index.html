@@ -144,7 +144,7 @@ body{background:radial-gradient(120% 80% at 50% 0%,var(--bg1),var(--bg2));font-f
 .tb{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:#000;font:inherit;padding:0;outline:0;pointer-events:none;box-sizing:border-box}
 .tb-icon{font-size:26px;line-height:1;transition:transform .45s cubic-bezier(.3,1.7,.5,1),color .3s;display:inline-flex;width:1em;height:1em}
 .tb-icon svg{width:100%;height:100%;fill:currentColor;display:block}
-.tb-label{font-size:11px;font-weight:500;line-height:1;letter-spacing:.01em;opacity:.8;transition:color .3s,opacity .3s}
+.tb-label{white-space:nowrap;font-size:11px;font-weight:500;line-height:1;letter-spacing:.01em;opacity:.8;transition:color .3s,opacity .3s}
 .tb.on{color:#0a84ff}.tb.on .tb-icon{transform:scale(1.1)}.tb.on .tb-label{opacity:1}
 .tb:focus-visible{pointer-events:auto;outline:2px solid #0a84ff;border-radius:26px}
 
@@ -366,6 +366,17 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #lpSheet.on{transform:none;pointer-events:auto}
 .lp-sbar{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;padding:14px 0 10px}
 /* ===== профиль ===== */
+#chatScreen{position:fixed;inset:0;background:#fff;color:#111;z-index:25;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 calc(env(safe-area-inset-bottom,0px) + 80px)}
+#chatScreen.on{opacity:1;visibility:visible}
+#chatScreen.typing{padding-bottom:8px}
+.fc-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-weight:700;font-size:20px}
+.fc-new{border:0;background:none;color:#0a84ff;font-size:15px}
+.fc-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 16px}
+.fc-b{align-self:flex-start;max-width:84%;padding:11px 16px;border-radius:22px;background:#f2f2f7;font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.fc-b.me{align-self:flex-end;background:#0a84ff;color:#fff}
+.fc-row{display:flex;gap:8px;padding:8px 12px;margin:0}
+.fc-in{flex:1;min-width:0;height:46px;border:0;outline:0;border-radius:23px;background:#f2f2f7;padding:0 18px;font-size:17px;color:#111;-webkit-user-select:text;user-select:text}
+.fc-send{width:46px;height:46px;border:0;border-radius:50%;background:#0a84ff;color:#fff;font-size:22px}
 #myScreen input{-webkit-user-select:text;user-select:text}
 .pf{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 160px;color:#111;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif}
 .pf-av{width:96px;height:96px;border-radius:50%;background:#7FB5B5;color:#fff;display:flex;align-items:center;justify-content:center;font:600 42px -apple-system,"SF Pro Display",Helvetica,Arial,sans-serif;margin:8px auto 14px}
@@ -382,6 +393,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="sa"></div>
 <div id="stage"></div>
 <div id="myScreen"></div>
+<div id="chatScreen"><div class="fc-head">pratique libre<button type="button" class="fc-new">заново</button></div><div class="fc-msgs"></div><form class="fc-row"><input class="fc-in" placeholder="спроси что угодно..." autocomplete="off" maxlength="1000" enterkeyhint="send"><button class="fc-send" aria-label="отправить">↑</button></form></div>
 
 <div id="editor">
   <div class="dim"></div>
@@ -518,7 +530,7 @@ var tabbarSetHidden = function(){};
 
 const pl=n=>{const m=n%100,d=n%10;return n+" "+((m>10&&m<20)?"слов":d===1?"слово":(d>1&&d<5)?"слова":"слов")};
 /* ===== ДАННЫЕ УРОКОВ: a1lessonsdata.json … c lessonsdata + vocab.json ===== */
-const CFG={GROQ_KEY:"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",GROQ_MODEL:"openai/gpt-oss-120b",USER_NAME:"Delaney",DATA_DIR:""};
+const CFG={GROQ_KEY:"PASTE_GROQ_KEY_HERE",GROQ_MODEL:"openai/gpt-oss-20b",USER_NAME:"Delaney",DATA_DIR:""};
 window.CFG=CFG;window.LESSON_DB={};window.VOCAB={};
 const LVK=["a1","a2","b1","b2","c"],PKEY="fr-progress-v1";
 const getProg=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||{}}catch(_){return{}}};
@@ -874,7 +886,7 @@ addEventListener("resize",layout);
    ТАББАР (jelly + glass + линза)
    ===================================================================== */
 const TB_CFG = {
-  width:440, tabW:90, height:64, bottom:8, pad:4,
+  width:440, tabW:124, height:64, bottom:8, pad:4,
   springPos:{k:260,c:22}, springLit:{k:380,c:24},
   jellyPress:1.006, jellyFollow:.025, jellyLim:.1, jellyStretch:.008, jellyDamp:6
 };
@@ -993,12 +1005,13 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
   /* --- иконки --- */
   const TB_ICONS={
     study:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="255 -1690 2683 2417" fill="currentColor"><path d="M2843 -1176 1864 -1624C1762 -1670 1679 -1692 1596 -1690C1514 -1692 1431 -1670 1328 -1624L350 -1176C286 -1147 255 -1096 255 -1045C255 -994 286 -944 350 -914L762 -726L1395 -1023C1389 -1030 1387 -1038 1387 -1045C1387 -1108 1493 -1156 1600 -1156C1708 -1156 1812 -1108 1812 -1045C1812 -980 1708 -931 1600 -931C1567 -931 1534 -936 1505 -944L901 -661L1328 -465C1431 -418 1514 -398 1596 -399C1679 -398 1762 -418 1864 -465L2843 -914C2907 -944 2938 -994 2938 -1045C2938 -1096 2907 -1147 2843 -1176ZM897 -513V95C1065 197 1305 259 1596 259C2186 259 2566 6 2566 -293V-637L1921 -342C1804 -288 1698 -261 1596 -262C1495 -261 1388 -288 1271 -342ZM627 -637V-293C627 -206 677 -98 767 -6V-572ZM688 334V597C688 676 739 727 818 727H845C924 727 975 676 975 597V334C975 274 945 231 897 213V95C847 65 803 31 767 -6V213C718 230 688 274 688 334Z"/></svg>',
+    chat:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="204 -1954 1850 2281" fill="currentColor"><path d="M1073 -1467C1086 -1467 1093 -1475 1095 -1487C1125 -1649 1122 -1657 1296 -1688C1308 -1691 1316 -1698 1316 -1711C1316 -1723 1308 -1731 1296 -1733C1122 -1764 1125 -1772 1095 -1934C1093 -1946 1086 -1954 1073 -1954C1060 -1954 1053 -1946 1051 -1934C1021 -1772 1024 -1764 850 -1733C837 -1731 830 -1723 830 -1711C830 -1698 837 -1691 850 -1688C1024 -1657 1021 -1649 1051 -1487C1053 -1475 1060 -1467 1073 -1467ZM589 -779C608 -779 621 -792 623 -810C659 -1077 668 -1077 944 -1130C961 -1133 974 -1145 974 -1164C974 -1182 961 -1195 944 -1197C668 -1236 658 -1245 623 -1516C621 -1535 608 -1548 589 -1548C571 -1548 558 -1535 555 -1515C523 -1248 508 -1249 234 -1197C217 -1194 204 -1182 204 -1164C204 -1144 217 -1133 238 -1130C510 -1086 523 -1079 555 -812C558 -792 571 -779 589 -779ZM1267 327C1293 327 1312 308 1317 281C1388 -266 1465 -350 2007 -410C2035 -413 2054 -433 2054 -460C2054 -486 2035 -506 2007 -509C1465 -569 1388 -653 1317 -1201C1312 -1228 1293 -1246 1267 -1246C1241 -1246 1222 -1228 1218 -1201C1147 -653 1069 -569 528 -509C499 -506 480 -486 480 -460C480 -433 499 -413 528 -410C1068 -339 1143 -266 1218 281C1222 308 1241 327 1267 327Z"/></svg>',
     my:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="179 -1742 2040 2040" fill="currentColor"><path d="M1199 298C1762 298 2219 -160 2219 -722C2219 -1285 1762 -1742 1199 -1742C637 -1742 179 -1285 179 -722C179 -160 637 298 1199 298ZM1198 -551C1006 -553 855 -713 855 -928C854 -1130 1007 -1298 1198 -1298C1390 -1298 1541 -1130 1541 -928C1541 -713 1391 -549 1198 -551ZM1198 146C969 146 737 52 584 -111C692 -281 927 -381 1198 -381C1467 -381 1704 -283 1813 -111C1659 52 1428 146 1198 146Z"/></svg>'
   };
 
   const wrap=$('#tabbarWrap'),bar=$('#tabbar'),bub=$('.tb-bubble',wrap),myScreen=$('#myScreen');
   glassify(bar);
-  const TABS=[['study','study'],['my','my']];
+  const TABS=[['study','study'],['pratique','chat'],['my','my']];
   /* ширина таббара подстраивается под число вкладок, как в iOS (≈90px на вкладку) */
   document.documentElement.style.setProperty('--tb-max-width',Math.min(TABS.length*TB_CFG.tabW+2*TB_CFG.pad,TB_CFG.width)+'px');
   TABS.forEach(([n,ic],i)=>bar.insertAdjacentHTML('beforeend',
@@ -1048,8 +1061,9 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
     if(i===active)return;
     active=i;syncOn();
     setTimeout(syncStatus,0);
-    if(i===1){stage.classList.add('dimmed');myScreen.classList.add('on');tabbarSetHidden(false)}
-    else{stage.classList.remove('dimmed');myScreen.classList.remove('on');try{layout()}catch(_){}}
+    const chatS=$('#chatScreen');chatS.classList.toggle('on',i===1);myScreen.classList.toggle('on',i===2);
+    if(i){stage.classList.add('dimmed');tabbarSetHidden(false)}
+    else{stage.classList.remove('dimmed');try{layout()}catch(_){}}
     if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
   }
   bar.addEventListener('pointerdown',e=>{
@@ -1063,6 +1077,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
   bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
   tabs.forEach((t,i)=>t.addEventListener('click',e=>{if(e.detail===0){pos.t=i;setActive(i);run(anim)}}));
   addEventListener('keydown',e=>{
+    if(e.target.matches&&e.target.matches('input,textarea'))return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=cl(active+(e.key==='ArrowRight'?1:-1),0,TABS.length-1);pos.t=i;setActive(i);run(anim)}
   });
   tabs[active].classList.add('on');
@@ -1448,11 +1463,42 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
   addEventListener('lesson:start',e=>openPlayer(e.detail.id,e.detail.fi));
 })();
 
+/* ================= СВОБОДНАЯ ПРАКТИКА ================= */
+(function(){
+  const root=document.getElementById('chatScreen'),box=root.querySelector('.fc-msgs'),form=root.querySelector('.fc-row'),inp=root.querySelector('.fc-in'),KEY='fr-chat-v1';
+  let hist=[],busy=false,gen=0;
+  try{hist=JSON.parse(localStorage.getItem(KEY))||[]}catch(_){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(hist.slice(-40)))}catch(_){}};
+  const add=(t,me)=>{const d=document.createElement('div');d.className='fc-b'+(me?' me':'');d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d};
+  const draw=()=>{box.innerHTML='';add('salut. знаешь, почему по-французски 80 это «четыре двадцатки»? спроси про это или про что угодно своё');hist.forEach(m=>add(m.content,m.role==='user'))};
+  draw();
+  root.querySelector('.fc-new').onclick=()=>{gen++;busy=false;hist=[];save();draw()};
+  inp.addEventListener('focus',()=>{root.classList.add('typing');tabbarSetHidden(true)});
+  inp.addEventListener('blur',()=>{root.classList.remove('typing');tabbarSetHidden(false)});
+  root.querySelector('.fc-send').addEventListener('pointerdown',e=>e.preventDefault());
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const v=inp.value.trim();if(!v||busy)return;
+    busy=true;const my=gen;inp.value='';add(v,true);hist.push({role:'user',content:v});
+    const wait=add('печатает…');
+    try{
+      const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist.slice(-16),name:CFG.USER_NAME})});
+      const j=await r.json().catch(()=>({}));
+      if(my!==gen)return;
+      if(!r.ok||!j.reply)throw new Error(j.error||'ошибка '+r.status);
+      wait.textContent=j.reply;hist.push({role:'assistant',content:j.reply});save();window.sfx&&sfx('add');
+    }catch(err){
+      if(my!==gen)return;
+      hist.pop();wait.textContent='упс, не получилось ответить 🥲 ('+err.message+')';inp.value=v;
+    }
+    busy=false;box.scrollTop=box.scrollHeight;
+  });
+})();
+
 /* ================= ПРОФИЛЬ ================= */
 (function(){
   const host=document.getElementById('myScreen'),KEY='fr-profile-v1';
   try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&p.name)CFG.USER_NAME=p.name}catch(_){}
-  host.innerHTML=`<div class="pf"><div class="pf-av" id="pfAv"></div><h1 class="pf-h">профиль</h1><div class="pf-card"><label for="pfName">Как тебя зовут</label><input id="pfName" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"></div><div class="pf-note">Это имя используется в уроках: в переписке собеседник будет обращаться к тебе по имени.</div><div class="pf-soon"><b>Скоро здесь будет всё</b><span>статистика занятий, серия дней, достижения, напоминания и настройки.</span></div></div>`;
+  host.innerHTML=`<div class="pf"><div class="pf-av" id="pfAv"></div><h1 class="pf-h">Профиль</h1><div class="pf-card"><label for="pfName">Как тебя зовут</label><input id="pfName" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"></div><div class="pf-note">Это имя используется в уроках: в переписке собеседник будет обращаться к тебе по имени.</div><div class="pf-soon"><b>Скоро здесь будет всё</b><span>статистика занятий, серия дней, достижения, напоминания и настройки.</span></div></div>`;
   const inp=host.querySelector('#pfName'),av=host.querySelector('#pfAv');
   const paint=()=>{av.textContent=(CFG.USER_NAME||'?').trim().charAt(0).toUpperCase()};
   inp.value=CFG.USER_NAME;paint();
