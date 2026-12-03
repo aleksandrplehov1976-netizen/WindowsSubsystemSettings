@@ -29,6 +29,10 @@ body{background:radial-gradient(120% 80% at 50% 0%,var(--bg1),var(--bg2));font-f
 .sheet small{display:block;margin-bottom:16px;opacity:.5;font-size:13px}
 .sheet p{margin:0 0 14px;font-size:16px;line-height:1.5}
 .c{top:calc(var(--u)*60);transform-origin:50% 100%;border-radius:calc(var(--u)*32) calc(var(--u)*32) calc(var(--u)*26) calc(var(--u)*26);box-shadow:0 -3px 16px rgba(0,0,0,.13);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.soon{position:absolute;right:calc(var(--u)*40);top:calc(var(--u)*40);font:500 max(12px,calc(var(--u)*32)) -apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;opacity:.85;white-space:nowrap;pointer-events:none}
+.soon.pulse{animation:soonp .5s ease}
+@keyframes soonp{30%{transform:scale(1.12)}}
+.empty{padding:18px 4px;color:#8e8e93;font-size:16px;line-height:1.4}
 .label{position:absolute;left:calc(var(--u)*40);top:calc(var(--u)*30);line-height:1;font-weight:400;letter-spacing:-.02em;white-space:nowrap}
 .sh{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,.05));opacity:0;pointer-events:none}
 #strip{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:99;display:none;touch-action:none}
@@ -361,6 +365,17 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #lpSheet{position:absolute;left:0;right:0;bottom:0;z-index:21;height:92%;overflow-y:auto;background:#f2f2f7;border-radius:36px 36px 0 0;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 40px);box-sizing:border-box;transform:translateY(105%);transition:transform .5s cubic-bezier(.32,.72,0,1);box-shadow:0 -10px 40px rgba(0,0,0,.2);pointer-events:none}
 #lpSheet.on{transform:none;pointer-events:auto}
 .lp-sbar{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;padding:14px 0 10px}
+/* ===== профиль ===== */
+#myScreen input{-webkit-user-select:text;user-select:text}
+.pf{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 160px;color:#111;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif}
+.pf-av{width:96px;height:96px;border-radius:50%;background:#7FB5B5;color:#fff;display:flex;align-items:center;justify-content:center;font:600 42px -apple-system,"SF Pro Display",Helvetica,Arial,sans-serif;margin:8px auto 14px}
+.pf-h{margin:0 0 22px;text-align:center;font:700 30px/1.1 -apple-system,"SF Pro Display",Helvetica,Arial,sans-serif}
+.pf-card{background:#f2f2f7;border-radius:24px;padding:14px 20px}
+.pf-card label{display:block;font-size:13px;color:#8e8e93;margin-bottom:6px}
+.pf-card input{width:100%;box-sizing:border-box;border:0;outline:0;background:none;padding:0;font:500 22px -apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;color:#111}
+.pf-note{margin:10px 8px 24px;font-size:13px;line-height:1.4;color:#8e8e93}
+.pf-soon{background:#f2f2f7;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.pf-soon b{font-size:18px}.pf-soon span{font-size:15px;line-height:1.45;color:#8e8e93}
 </style>
 </head>
 <body>
@@ -450,10 +465,10 @@ document.addEventListener('wheel', e=>{ if(e.ctrlKey)e.preventDefault(); }, {pas
 /* ================= ДАННЫЕ ================= */
 const DATA=[
  {t:"A1",b:"#7FB5B5",f:"#8CC2C2",c:"#fff"},
- {t:"A2",b:"#A18594",f:"#AD94A1",c:"#fff"},
- {t:"B1",b:"#FF9BAA",f:"#FFA9B6",c:"#fff"},
- {t:"B2",b:"#EAE0C8",f:"#F0E8D4",c:"#555"},
- {t:"Носитель (C)",b:"#FFF0F5",f:"#FFF5F8",c:"#555"}
+ {off:1,t:"A2",b:"#A18594",f:"#AD94A1",c:"#fff"},
+ {off:1,t:"B1",b:"#FF9BAA",f:"#FFA9B6",c:"#fff"},
+ {off:1,t:"B2",b:"#EAE0C8",f:"#F0E8D4",c:"#555"},
+ {off:1,t:"Носитель (C)",b:"#FFF0F5",f:"#FFF5F8",c:"#555"}
 ];
 const LOREM="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
 const STICKERS=[1,2,3,4,5,6,7,8,9,10,11].map(i=>`src/sticker${i}.png`);
@@ -502,43 +517,41 @@ var tabbarSetHidden = function(){};
 /* ================= ПОСТРОЕНИЕ ПАПОК ================= */
 
 const pl=n=>{const m=n%100,d=n%10;return n+" "+((m>10&&m<20)?"слов":d===1?"слово":(d>1&&d<5)?"слова":"слов")};
-/* уровни: A1, A2, B1, B2, C (носитель). [название, число слов, прогресс %] */
-const LEVELS=[
- {lessons:[["Приветствия и знакомство",24,80],["Числа от 0 до 100",30,55],["Семья и люди",18,30],["Цвета, предметы, одежда",26,10],["Дни недели и месяцы",19,0],["Еда и напитки",28,0]],
-  top:["Топ 100 слов для начала","100 слов"],banner:["Первое утро в Париже","Закажи кофе и круассан без английского"],
-  secB:"Песни и мультфильмы",cards:[["Детские песни","32 слова","#89aee6"],["Мультфильмы","54 слова","#e6a9b8"],["Меню и рынки","41 слово","#a9d3b8"]],exam:[["Подготовка к DELF A1",121]]},
- {lessons:[["В магазине и на рынке",32,70],["Город и транспорт",36,45],["Мой день и распорядок",28,20],["Здоровье и аптека",30,0],["Погода и времена года",22,0],["Хобби и отдых",34,0]],
-  top:["Топ 300 глаголов","300 слов"],banner:["Путешествие по Франции","Бронь отеля, билеты и маршруты"],
-  secB:"Сериалы и фильмы",cards:[["Эмили в Париже","38 слов","#89aee6"],["Амели","95 слов","#e6a9b8"],["Мальчишки из хора","64 слова","#a9d3b8"]],exam:[["Подготовка к DELF A2",160]]},
- {lessons:[["Работа и профессии",44,60],["Учёба и университет",38,35],["Путешествия и отели",41,10],["Глаголы с предлогами",52,0],["Эмоции и отношения",46,0],["Новости и общество",40,0]],
-  top:["Топ 500 слов B1","500 слов"],banner:["Подкасты на французском","Слушай и повторяй слова из выпусков"],
-  secB:"Сериалы и подкасты",cards:[["Люпен","88 слов","#89aee6"],["Всё тип-топ","71 слово","#e6a9b8"],["Эмили в Париже","38 слов","#a9d3b8"]],exam:[["Подготовка к DELF B1",210]]},
- {lessons:[["Политика и экономика",58,50],["Наука и технологии",49,25],["Экология",44,0],["Культура и искусство",52,0],["Связки и логические слова",36,0],["Дебаты и аргументация",40,0]],
-  top:["Топ 800 слов B2","800 слов"],banner:["Французская пресса","Слова из Le Monde и Libération"],
-  secB:"Кино и книги",cards:[["1+1","102 слова","#89aee6"],["Маленький принц","85 слов","#e6a9b8"],["Незнакомец","93 слова","#a9d3b8"]],exam:[["Подготовка к DELF B2",260],["Подготовка к TCF",180]]},
- {lessons:[["Идиомы и пословицы",64,40],["Сленг и верлан",72,20],["Литературная лексика",80,0],["Юридический язык",56,0],["Деловая переписка",48,0],["Региональные выражения",60,0]],
-  top:["Топ 1000 редких слов","1000 слов"],banner:["Как говорят на самом деле","Верлан, сокращения и уличный язык"],
-  secB:"Классика и музыка",cards:[["Камю","120 слов","#89aee6"],["Stromae","66 слов","#e6a9b8"],["IAM","90 слов","#a9d3b8"]],exam:[["Подготовка к DALF C1",300],["Подготовка к DALF C2",340]]}
-];
-const lessonRow=(t,n,p)=>`<div class="lrow"><div class="lt">${t}</div><div class="ls">${pl(n)}${p?" · пройдено "+p+" %":""}</div><div class="pbar"><i style="width:${p}%"></i></div></div>`;
-const examRow=(t,n)=>`<div class="lrow"><div class="lt">${t}</div><div class="ls">${pl(n)}</div></div>`;
-const pane0=i=>`<div class="sec">Мои уроки<a>Все</a></div>`+LEVELS[i].lessons.map(l=>lessonRow(...l)).join("");
-const pane1=i=>{const L=LEVELS[i];return `<div class="sec">Топовые слова<a>Все</a></div><div class="wide"><div class="sq"></div><div><div class="lt">${L.top[0]}</div><div class="ls">${L.top[1]}</div></div></div>
-<div class="banner"><div><b>${L.banner[0]}</b><span>${L.banner[1]}</span></div><i></i></div>
-<div class="sec">${L.secB}<a>Все</a></div>
-<div class="cards">${L.cards.map(c=>`<div class="card"><div class="sq" style="background:${c[2]}"></div><div class="lt">${c[0]}</div><div class="ls">${c[1]}</div></div>`).join("")}</div>
-<div class="sec">Международные экзамены<a>Все</a></div>`+L.exam.map(e=>examRow(...e)).join("")};
+/* ===== ДАННЫЕ УРОКОВ: a1lessonsdata.json … c lessonsdata + vocab.json ===== */
+const CFG={GROQ_KEY:"PASTE_GROQ_KEY_HERE",GROQ_MODEL:"openai/gpt-oss-20b",USER_NAME:"Delaney",DATA_DIR:""};
+window.CFG=CFG;window.LESSON_DB={};window.VOCAB={};
+const LVK=["a1","a2","b1","b2","c"],PKEY="fr-progress-v1";
+const getProg=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||{}}catch(_){return{}}};
+window.saveProg=(id,v)=>{try{const p=getProg();p[id]=Object.assign({},p[id],v,{t:Date.now()});localStorage.setItem(PKEY,JSON.stringify(p))}catch(_){}window.refreshPanes&&refreshPanes()};
+const wordsOf=l=>(l.words||[]).map(w=>typeof w==="string"?VOCAB[w]:w).filter(Boolean);
+window.wordsOf=wordsOf;
+window.refreshPanes=()=>LVK.forEach((k,i)=>{const p=els[i]&&els[i].sheet.querySelector('.pane[data-p="0"]');if(p)p.innerHTML=pane0(i)});
+async function loadLessons(){
+  const j=async u=>{const r=await fetch(CFG.DATA_DIR+u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+  try{Object.assign(VOCAB,(await j("vocab.json")).words||{})}catch(e){console.warn("vocab:",e.message)}
+  await Promise.all(LVK.map(async k=>{try{LESSON_DB[k]=await j(k+"lessonsdata.json")}catch(e){console.warn("уровень "+k+": нет файла, показываю заглушки")}}));
+  window.LESSONS_STATE=LESSON_DB.a1?"ok":"error";refreshPanes();
+}
+const lessonRow=(t,n,p,id,l)=>{const soon=l&&l.status==="soon"||(l&&!n);const sub=soon?"скоро":pl(n)+(l&&l.durationMin?" · "+l.durationMin+" мин":"")+(p?" · пройдено "+p+" %":"");
+  return `<div class="lrow" data-id="${id||""}"><div class="lt">${t}</div><div class="ls">${sub}</div><div class="pbar"><i style="width:${p||0}%"></i></div></div>`};
+const emptyRow=t=>`<div class="empty">${t}</div>`;
+const pane0=i=>{const hd=`<div class="sec">Мои уроки</div>`;
+  if(DATA[i].off)return hd+emptyRow("Пока недоступно");
+  const f=LESSON_DB[LVK[i]],pr=getProg();
+  if(!f)return hd+emptyRow(window.LESSONS_STATE==="error"?"Не удалось загрузить уроки. Открой приложение через сервер, а не как файл.":"Загрузка…");
+  return hd+f.lessons.map(l=>lessonRow(l.title,wordsOf(l).length,(pr[l.id]||{}).pct||0,l.id,l)).join("")};
+const pane1=i=>`<div class="sec">Интересное</div>`+emptyRow("Пока недоступно");
 const els=DATA.map((d,i)=>{
   const b=document.createElement("div");b.className="b";b.style.zIndex=2*i;
   b.innerHTML=`<div class="bb" style="background:${d.b}"></div><div class="tab" style="background:${d.b}"><span class="tl" style="color:${d.c}">${d.t}</span></div>`+
     `<div class="sheet"><div class="sgw"></div><div class="pane on" data-p="0">${pane0(i)}</div><div class="pane" data-p="1">${pane1(i)}</div></div>`;
   const c=document.createElement("div");c.className="c";c.style.zIndex=2*i+1;c.style.background=d.f;
-  c.innerHTML=`<span class="label" style="color:${d.c}">${d.t}</span><i class="sh"></i><div class="stick-layer"></div>`;
+  c.innerHTML=`<span class="label" style="color:${d.c}">${d.t}</span>${d.off?`<span class="soon" style="color:${d.c}">Пока недоступно</span>`:""}<i class="sh"></i><div class="stick-layer"></div>`;
   stage.append(b,c);
-  const e={b,c,bb:b.querySelector(".bb"),tab:b.querySelector(".tab"),tl:b.querySelector(".tl"),sheet:b.querySelector(".sheet"),label:c.querySelector(".label"),sh:c.querySelector(".sh"),layer:c.querySelector(".stick-layer")};
-  const tap=()=>{if(o<0&&!editMode)open(i)};
+  const e={b,c,bb:b.querySelector(".bb"),tab:b.querySelector(".tab"),tl:b.querySelector(".tl"),sheet:b.querySelector(".sheet"),label:c.querySelector(".label"),soon:c.querySelector(".soon"),sh:c.querySelector(".sh"),layer:c.querySelector(".stick-layer")};
+  const tap=()=>{if(o<0&&!editMode){if(d.off){const s=e.soon;if(s){s.classList.remove("pulse");void s.offsetWidth;s.classList.add("pulse")}return}open(i)}};
   c.addEventListener("click",tap);
-  e.tab.addEventListener("click",()=>{if(!editMode){o<0?open(i):(o===i&&s.p>.9&&close())}});
+  e.tab.addEventListener("click",()=>{if(!editMode&&!d.off){o<0?open(i):(o===i&&s.p>.9&&close())}});
 
   let holdT=0,holdMoved=false,holdX=0,holdY=0;
   const longPress=e2=>{
@@ -613,7 +626,7 @@ function render(){
     e.sh.style.opacity=shade.toFixed(3);
     const qc=clamp(q,0,1);
     e.tl.style.opacity=editMode?0:qc;
-    e.label.style.opacity=1-clamp(qc*3,0,1);
+    e.label.style.opacity=1-clamp(qc*3,0,1);if(e.soon)e.soon.style.opacity=e.label.style.opacity;
   });
   strip.style.display=(!editMode&&o>=0&&p>.6&&lessonP<.01)?"block":"none";
   if(window.lxSync)lxSync();
@@ -848,7 +861,7 @@ function editLoop(t){
 }
 function goEdit(){if(!rafE){lastE=performance.now();rafE=requestAnimationFrame(editLoop)}}
 
-function open(i){if(o>=0||editMode)return;o=i;s.t=1;tabbarSetHidden(true);go()}
+function open(i){if(o>=0||editMode||DATA[i].off)return;o=i;s.t=1;tabbarSetHidden(true);go()}
 function close(){if(o<0)return;s.t=0;tabbarSetHidden(false);go()}
 
 let sy=0,done=false;
@@ -1273,7 +1286,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
     if(src||o!==fi||s.p<.9||editMode)return;
     const el=row.querySelector('.lt');if(!el)return;
     const r=el.getBoundingClientRect(),sr=els[fi].sheet.getBoundingClientRect(),bi=row.querySelector('.pbar i'),ls=row.querySelector('.ls');
-    src={el,r:{left:r.left,top:r.top,width:r.width},R:{t:sr.top,l:sr.left,r:sr.right,b:sr.bottom},fi,sheet:els[fi].sheet,ty:(parseFloat(getComputedStyle(sa).paddingTop)||0)+70};
+    src={id:row.dataset.id,el,r:{left:r.left,top:r.top,width:r.width},R:{t:sr.top,l:sr.left,r:sr.right,b:sr.bottom},fi,sheet:els[fi].sheet,ty:(parseFloat(getComputedStyle(sa).paddingTop)||0)+70};
     tt.textContent=el.textContent;sub.textContent=ls?ls.textContent:'';
     L.classList.add('on');tt.style.transform='none';src.S=Math.min(1,(innerWidth-40)/tt.offsetWidth);
     head.style.left='20px';head.style.width=(innerWidth-40)+'px';head.style.top=(src.ty+tt.offsetHeight*src.S+8)+'px';
@@ -1284,7 +1297,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
   els.forEach((e,i)=>e.sheet.addEventListener('click',ev=>{const row=ev.target.closest('.lrow');if(row)openLesson(row,i)}));
   back.addEventListener('click',closeLesson);
   addEventListener('keydown',ev=>{if(ev.key==='Escape')closeLesson()});
-  start.addEventListener('click',()=>dispatchEvent(new CustomEvent('lesson:start',{detail:{title:tt.textContent,fi:src&&src.fi}})));
+  start.addEventListener('click',()=>dispatchEvent(new CustomEvent('lesson:start',{detail:{id:src&&src.id,title:tt.textContent,fi:src&&src.fi}})));
 })();
 
 /* =====================================================================
@@ -1312,29 +1325,8 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
 
 /* =====================================================================
    ПЛЕЕР УРОКА: изучение → вспоминание → переписка → вопросы
-   LESSON_DB: «json на папку» → { A1:{lessons:{ "название урока":{words:[...],chat:{...}} }}, A2:{...} }
+   данные: a1lessonsdata.json … + vocab.json (см. loadLessons)
    ===================================================================== */
-window.LESSON_DB={
- A1:{lessons:{
-  "Приветствия и знакомство":{
-   words:[
-    {fr:"pain",ipa:"/pɛ̃/",pos:"существительное, мужской род",ru:"хлеб",mean:"по-простому — хлеб. то, что берут утром в булочной, кладут в тостер и макают в суп.",
-     ex:[["du pain frais, s'il vous plaît","свежий хлеб, пожалуйста"],["un pain au chocolat","шоколадная булочка"],["gagner son pain","зарабатывать на хлеб"]],
-     hist:"восходит к латинскому panis — «хлеб». от той же основы произошли испанское pan и итальянское pane.",fun:"во французском слово pain почти не изменилось с xii века."},
-    {fr:"bonjour",ipa:"/bɔ̃.ʒuʁ/",pos:"междометие",ru:"здравствуйте",mean:"универсальное приветствие днём и утром. вечером говорят bonsoir.",
-     ex:[["bonjour, madame","здравствуйте, мадам"],["bonjour à tous","всем привет"]],
-     hist:"bon — «добрый» и jour — «день»: буквально «добрый день».",fun:"во франции принято здороваться, входя в магазин или кафе."},
-    {fr:"merci",ipa:"/mɛʁ.si/",pos:"междометие",ru:"спасибо",mean:"вежливая благодарность. усиливается словом beaucoup — «много».",
-     ex:[["merci beaucoup","большое спасибо"],["non, merci","нет, спасибо"]],
-     hist:"от латинского merces — «плата, милость».",fun:"merci может быть и вежливым отказом."},
-    {fr:"s'il vous plaît",ipa:"/sil vu plɛ/",pos:"устойчивое выражение",ru:"пожалуйста",mean:"вежливая просьба. добавляй к заказу в кафе и магазине.",
-     ex:[["un café, s'il vous plaît","кофе, пожалуйста"],["l'addition, s'il vous plaît","счёт, пожалуйста"]],
-     hist:"буквально «если вам нравится».",fun:"с друзьями говорят s'il te plaît."}
-   ],
-   chat:{bot:"bonjour, delaney ! tu veux du pain ?",hint:"предлагается ответить на сообщение",accept:["oui","non","pain","merci","s'il","svp"],reply:"très bien ! on y va.",sample:"oui, du pain, s'il vous plaît.",sampleRu:"да, хлеба, пожалуйста."}
-  }
- }}
-};
 (function(){
   const $=s=>document.querySelector(s),shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1360,6 +1352,7 @@ window.LESSON_DB={
 <div class="glass lp-card"><h4>история слова</h4><p>${esc(w.hist)}</p>${w.fun?`<p>интересно: ${esc(w.fun)}</p>`:''}</div>`;
   const next=()=>show(idx+1);
   const R={
+    intro(el,s){const i=s.i;el.innerHTML=`<div class="lp-scroll"><div class="lp-cap">${esc(s.title)}</div><h2 class="lp-h2" style="margin-bottom:22px">${esc(i.lead)}</h2>${(i.facts||[]).map(f=>`<div class="glass lp-card"><h4>${esc(f[0])}</h4><p>${esc(f[1])}</p></div>`).join('')}${i.tip?`<div class="glass lp-card"><h4>совет</h4><p>${esc(i.tip)}</p></div>`:''}</div><div class="lp-fade"></div><div class="lp-bar"></div>`;gl(el);setBar(el,[{t:'поехали',c:'blue',f:next}])},
     learn(el,s){el.innerHTML=`<div class="lp-scroll">${wordCard(s.w)}</div><div class="lp-fade"></div><div class="lp-bar"></div>`;gl(el);
       setBar(el,[{t:'понятно',f:next},{t:'в словарь',c:'blue',f:b=>{window.Lexicon&&Lexicon.add(s.w.fr,s.w.ru,{cat:'Из уроков',note:s.w.pos});setT(b,'добавлено');b.disabled=true}}]);
       setTimeout(()=>speak(s.w.fr),400)},
@@ -1369,20 +1362,34 @@ window.LESSON_DB={
       const rev=()=>{if(shown)return;shown=true;c.innerHTML=`<div class="lp-big">${esc(w.ru)}</div><button class="lp-more" data-more>подробнее</button>`;c.style.cursor='default';
         setBar(el,[{t:'не помню',f:()=>{st.rt++;next()}},{t:'помню',c:'blue',f:()=>{st.rt++;st.r++;next()}}])};
       c.onclick=rev;setBar(el,[{t:'показать перевод',c:'blue',f:rev}]);setTimeout(()=>speak(w.fr),400)},
-    chat(el,s){const c=s.c;let done=false;
+    chat(el,s){const c=s.c,F=c.fallback||c,key=CFG.GROQ_KEY;let done=false,busy=false,turns=0,useAi=c.mode==="ai"&&key&&!/PASTE/.test(key);const hist=[];
+      const nm=t=>String(t||"").replace(/\{name\}/g,CFG.USER_NAME);
       el.innerHTML=`<div class="lp-scroll"><h2 class="lp-h">попрактикуемся</h2><div class="lp-msgs"></div></div><div class="lp-cb"><div class="lp-row"><div class="glass lp-inw"><input class="lp-in" placeholder="написать ответ..." autocomplete="off" autocapitalize="none" enterkeyhint="send"></div><button class="glass full jl lp-send" aria-label="отправить">${PL}</button></div><button class="glass full jl lp-skip">не могу справиться</button></div><div class="lp-bar"></div>`;gl(el);
       const M=el.querySelector('.lp-msgs'),inp=el.querySelector('.lp-in'),sc=el.querySelector('.lp-scroll');
       const add=(t,cls)=>{const d=document.createElement('div');d.className='glass lp-bub '+(cls||'');d.textContent=t;if(cls!=='me')d.dataset.say=t;M.appendChild(d);gl(d);sc.scrollTop=sc.scrollHeight;return d};
       const note=t=>{const d=document.createElement('div');d.className='lp-note';d.textContent=t;M.appendChild(d);sc.scrollTop=sc.scrollHeight};
       const fin=()=>{done=true;el.querySelector('.lp-cb').style.display='none';setBar(el,[{t:'дальше',c:'blue',f:next}])};
-      add(c.bot);note(c.hint);setTimeout(()=>speak(c.bot),500);
       const norm=x=>x.toLowerCase().replace(/[^a-zàâäçéèêëîïôöûùüÿœæ'’\s-]/g,' ');
-      const send=()=>{const v=inp.value.trim();if(!v||done)return;add(v,'me');inp.value='';
-        if(c.accept.some(k=>norm(v).includes(k))){st.chat=1;add(c.reply);speak(c.reply);fin()}else note('почти! попробуй ещё раз или нажми «не могу справиться»')};
+      const sys=()=>`Ты — собеседник в приложении для изучения французского. Уровень ученика: ${L.level} (CEFR). Сценарий: ${nm(c.scenario)}. Цель ученика: ${c.goal}. Целевая лексика: ${(c.targetWords||[]).map(i=>VOCAB[i]&&VOCAB[i].fr).filter(Boolean).join(', ')}. Правила: отвечай ТОЛЬКО по-французски, 1–2 коротких предложения, простые слова и грамматика уровня ${L.level}. Ученика зовут ${CFG.USER_NAME}. Если ученик ошибся — ответь по сути, а в поле note дай короткую подсказку на русском с исправленным вариантом (иначе пустая строка). Если ученик ушёл от темы — мягко верни к сценарию. Когда цель достигнута, поставь done=true. Верни строго JSON: {"reply":"...","note":"...","done":false}`;
+      async function groq(){
+        const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+          body:JSON.stringify({model:CFG.GROQ_MODEL,messages:[{role:'system',content:sys()},...hist],response_format:{type:'json_object'},temperature:.6,max_completion_tokens:900,reasoning_effort:'low'})});
+        if(!r.ok)throw new Error('groq '+r.status);
+        return JSON.parse((await r.json()).choices[0].message.content);
+      }
+      const startScripted=()=>{const b=nm(F.bot||c.opening);add(b);speak(b)};
+      const first=nm(c.opening||F.bot);add(first);hist.push({role:'assistant',content:first});note(c.hint||'ответь на сообщение');setTimeout(()=>speak(first),500);
+      const send=async()=>{const v=inp.value.trim();if(!v||done||busy)return;add(v,'me');inp.value='';
+        if(useAi){busy=true;hist.push({role:'user',content:v});const ty=add('…');ty.style.opacity=.5;
+          try{const o=await groq();ty.remove();const rp=nm(o.reply);hist.push({role:'assistant',content:rp});turns++;add(rp);speak(rp);if(o.note)note(o.note);
+            if(o.done||turns>=(c.maxTurns||6)){st.chat=1;fin()}}
+          catch(e){console.warn(e);ty.remove();useAi=false;note('нет связи с ИИ — переходим к простому режиму');if(F.bot)startScripted()}
+          busy=false;return}
+        if((F.accept||[]).some(k=>norm(v).includes(k))){st.chat=1;const rp=nm(F.reply||'très bien !');add(rp);speak(rp);fin()}else note('почти! попробуй ещё раз или нажми «не могу справиться»')};
       el.querySelector('.lp-send').onclick=send;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
-      el.querySelector('.lp-skip').onclick=()=>{if(done)return;add(c.sample);note(c.sampleRu);speak(c.sample);fin()}},
+      el.querySelector('.lp-skip').onclick=()=>{if(done||busy)return;if(F.sample){add(nm(F.sample));if(F.sampleRu)note(F.sampleRu);speak(nm(F.sample))}fin()}},
     quiz(el,s){const w=s.w;
-      const pool=[...new Set(L.words.map(x=>x.ru).filter(r=>r!==w.ru).concat(['пока','яблоко','вода','книга']))];
+      const pool=[...new Set([...L.words,...Object.values(VOCAB)].map(x=>x.ru).filter(r=>r&&r!==w.ru))];
       const opts=shuf([w.ru,...shuf(pool).slice(0,3)]);
       el.innerHTML=`<div class="lp-scroll"><div class="lp-cap">что значит это слово?</div>${wordHead(w)}<div class="lp-opts">${opts.map(o=>`<button class="glass jl lp-opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div><div class="lp-fade"></div><div class="lp-bar"></div>`;gl(el);
       let locked=false;setTimeout(()=>speak(w.fr),400);
@@ -1391,7 +1398,7 @@ window.LESSON_DB={
         if(ok)st.qo++;else el.querySelectorAll('.lp-opt').forEach(x=>{if(x.dataset.o===w.ru)x.style.setProperty('--gfill','rgba(52,199,89,.32)')});
         if(ok)speak(w.fr);
         setBar(el,[{t:'подробнее',f:()=>openSheet(w)},{t:'дальше',c:'blue',f:next}])}))},
-    done(el){el.innerHTML=`<div class="lp-center"><div class="glass full lp-ok">${CK}</div><h2 class="lp-h2">урок пройден</h2><p class="lp-sub">слов изучено: ${L.words.length}<br>вспомнил: ${st.r} из ${st.rt} · верных ответов: ${st.qo} из ${st.q}</p></div><div class="lp-bar"></div>`;gl(el);
+    done(el){window.saveProg&&saveProg(L.id,{pct:100,r:st.r,rt:st.rt,q:st.qo,qt:st.q,chat:st.chat});el.innerHTML=`<div class="lp-center"><div class="glass full lp-ok">${CK}</div><h2 class="lp-h2">урок пройден</h2><p class="lp-sub">слов изучено: ${L.words.length}<br>вспомнил: ${st.r} из ${st.rt} · верных ответов: ${st.qo} из ${st.q}</p></div><div class="lp-bar"></div>`;gl(el);
       setBar(el,[{t:'готово',c:'blue',f:closePlayer}])}
   };
   function show(i){
@@ -1402,13 +1409,15 @@ window.LESSON_DB={
   }
   function openSheet(w){sbody.innerHTML=wordCard(w);gl(sbody);sheet.scrollTop=0;sheet.classList.add('on');sdim.classList.add('on');speak(w.fr)}
   function closeSheet(){sheet.classList.remove('on');sdim.classList.remove('on')}
-  function openPlayer(title,fi){
-    const key=DATA[fi]&&DATA[fi].t,db=(LESSON_DB[key]||{}).lessons||{},A=LESSON_DB.A1.lessons;
-    L=db[title]||A[Object.keys(A)[0]];
-    steps=[];L.words.forEach(w=>steps.push({t:'learn',w}));L.words.forEach(w=>steps.push({t:'recall',w}));
-    if(L.chat)steps.push({t:'chat',c:L.chat});L.words.forEach(w=>steps.push({t:'quiz',w}));steps.push({t:'done'});
-    st={r:0,rt:0,q:0,qo:0,chat:0};body.innerHTML='';fill.style.width='0%';
-    lp.classList.add('on');show(0);
+  function openPlayer(id,fi){
+    const f=LESSON_DB[LVK[fi]],meta=f&&f.lessons.find(l=>l.id===id),ws=meta?wordsOf(meta):[];
+    if(!meta||!ws.length)return showAlert({title:"урок скоро появится",message:"для него ещё нет материалов.",buttons:[{label:"ок",style:"default"}]});
+    L={id:meta.id,words:ws,chat:meta.chat,fi,level:f.level||LVK[fi].toUpperCase()};
+    const order=meta.steps&&meta.steps.length?meta.steps:["learn","recall","chat","quiz"];steps=[];
+    order.forEach(k=>{if(k==="intro"){if(meta.intro)steps.push({t:"intro",i:meta.intro,title:meta.title})}else if(k==="chat"){if(L.chat)steps.push({t:"chat",c:L.chat})}else if(k!=="done"&&R[k])L.words.forEach(w=>steps.push({t:k,w}))});
+    steps.push({t:"done"});
+    st={r:0,rt:0,q:0,qo:0,chat:0};body.innerHTML="";fill.style.width="0%";
+    lp.classList.add("on");show(0);
   }
   function closePlayer(){lp.classList.remove('on');closeSheet();try{speechSynthesis.cancel()}catch(_){}setTimeout(()=>{if(!lp.classList.contains('on'))body.innerHTML=''},650)}
   $('#lpX').addEventListener('click',()=>{
@@ -1419,12 +1428,26 @@ window.LESSON_DB={
     const m=e.target.closest('[data-more]');if(m){const s=m.closest('.lp-step');if(s&&s._w)openSheet(s._w);return}
     const d=e.target.closest('[data-say]');if(d)speak(d.dataset.say,d.classList.contains('lp-spk')?d:null)});
   if(window.visualViewport){const vv=visualViewport,fix=()=>lp.style.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px');vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix)}
-  addEventListener('lesson:start',e=>openPlayer(e.detail.title,e.detail.fi));
+  addEventListener('lesson:start',e=>openPlayer(e.detail.id,e.detail.fi));
+})();
+
+/* ================= ПРОФИЛЬ ================= */
+(function(){
+  const host=document.getElementById('myScreen'),KEY='fr-profile-v1';
+  try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&p.name)CFG.USER_NAME=p.name}catch(_){}
+  host.innerHTML=`<div class="pf"><div class="pf-av" id="pfAv"></div><h1 class="pf-h">Профиль</h1><div class="pf-card"><label for="pfName">Как тебя зовут</label><input id="pfName" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"></div><div class="pf-note">Это имя используется в уроках: в переписке собеседник будет обращаться к тебе по имени.</div><div class="pf-soon"><b>Скоро здесь будет всё</b><span>статистика занятий, серия дней, достижения, напоминания и настройки.</span></div></div>`;
+  const inp=host.querySelector('#pfName'),av=host.querySelector('#pfAv');
+  const paint=()=>{av.textContent=(CFG.USER_NAME||'?').trim().charAt(0).toUpperCase()};
+  inp.value=CFG.USER_NAME;paint();
+  inp.addEventListener('input',()=>{const v=inp.value.trim();if(!v)return;CFG.USER_NAME=v;paint();try{localStorage.setItem(KEY,JSON.stringify({name:v}))}catch(_){}});
+  inp.addEventListener('blur',()=>{inp.value=CFG.USER_NAME});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
 })();
 
 /* ================= INIT ================= */
 loadStickers();
 layout();
+loadLessons();
 els.forEach(e=>{
   const panes=[...e.sheet.querySelectorAll('.pane')];
   makeSeg(e.sheet.querySelector('.sgw'),['Основное','Интересное'],i=>panes.forEach((p,k)=>p.classList.toggle('on',k===i)));
