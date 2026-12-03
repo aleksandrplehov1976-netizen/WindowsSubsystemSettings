@@ -518,7 +518,7 @@ var tabbarSetHidden = function(){};
 
 const pl=n=>{const m=n%100,d=n%10;return n+" "+((m>10&&m<20)?"слов":d===1?"слово":(d>1&&d<5)?"слова":"слов")};
 /* ===== ДАННЫЕ УРОКОВ: a1lessonsdata.json … c lessonsdata + vocab.json ===== */
-const CFG={GROQ_KEY:"PASTE_GROQ_KEY_HERE",GROQ_MODEL:"openai/gpt-oss-20b",USER_NAME:"Delaney",DATA_DIR:""};
+const CFG={GROQ_KEY:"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",GROQ_MODEL:"openai/gpt-oss-120b",USER_NAME:"Delaney",DATA_DIR:""};
 window.CFG=CFG;window.LESSON_DB={};window.VOCAB={};
 const LVK=["a1","a2","b1","b2","c"],PKEY="fr-progress-v1";
 const getProg=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||{}}catch(_){return{}}};
