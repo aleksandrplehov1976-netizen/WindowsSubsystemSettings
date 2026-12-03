@@ -1,0 +1,585 @@
+{
+ "schema": 1,
+ "level": "A1",
+ "title": "A1",
+ "lessons": [
+  {
+   "id": "a1-greetings",
+   "title": "Приветствия и знакомство",
+   "status": "ready",
+   "durationMin": 14,
+   "tags": [
+    "базовый",
+    "вежливость"
+   ],
+   "steps": [
+    "intro",
+    "learn",
+    "recall",
+    "chat",
+    "quiz"
+   ],
+   "intro": {
+    "lead": "во франции без bonjour не начинают ни один разговор.",
+    "facts": [
+     [
+      "la bise",
+      "при встрече друзья целуются в щёку — это la bise. в париже обычно два поцелуя, в других регионах до четырёх."
+     ],
+     [
+      "tu или vous",
+      "tu — с друзьями, семьёй и детьми, vous — с незнакомыми, старшими и в магазине. если сомневаешься, говори vous."
+     ],
+     [
+      "с чего начать",
+      "bonjour — первое, что ждут от иностранца. даже на слабом французском после bonjour тебя встретят теплее."
+     ]
+    ],
+    "tip": "улыбнись и начни с bonjour: это уже половина вежливого разговора."
+   },
+   "words": [
+    "w_bonjour",
+    "w_bonsoir",
+    "w_salut",
+    "w_au_revoir",
+    "w_bonne_nuit",
+    "w_a_bientot",
+    "w_merci",
+    "w_sil_vous_plait",
+    "w_de_rien",
+    "w_pardon",
+    "w_excusez_moi",
+    "w_oui",
+    "w_non",
+    "w_ca_va",
+    "w_comment_allez_vous",
+    "w_je_mappelle",
+    "w_enchante",
+    "w_et_toi",
+    "w_tu",
+    "w_vous",
+    "w_madame",
+    "w_monsieur",
+    "w_mademoiselle",
+    "w_moi_aussi",
+    "w_bienvenue"
+   ],
+   "chat": {
+    "mode": "ai",
+    "scenario": "Ты Камиль, француженка, знакомишься с учеником на вечеринке. Поздоровайся, назови своё имя, спроси как зовут ученика и как у него дела.",
+    "goal": "поздороваться, назвать своё имя и спросить «а у тебя?»",
+    "targetWords": [
+     "w_salut",
+     "w_je_mappelle",
+     "w_enchante",
+     "w_ca_va",
+     "w_et_toi"
+    ],
+    "maxTurns": 6,
+    "opening": "salut ! je m'appelle Camille. et toi, comment tu t'appelles ?",
+    "hint": "представься и спроси «а у тебя?»",
+    "fallback": {
+     "bot": "salut ! je m'appelle Camille. et toi, comment tu t'appelles ?",
+     "accept": [
+      "je m'appelle",
+      "je suis",
+      "moi c'est",
+      "m'appelle",
+      "enchant"
+     ],
+     "reply": "enchantée ! ça va ?",
+     "sample": "je m'appelle {name}. enchanté ! et toi ?",
+     "sampleRu": "меня зовут {name}. очень приятно! а тебя?"
+    }
+   }
+  },
+  {
+   "id": "a1-numbers",
+   "title": "Числа от 0 до 100",
+   "status": "ready",
+   "durationMin": 16,
+   "tags": [
+    "числа",
+    "рынок"
+   ],
+   "steps": [
+    "intro",
+    "learn",
+    "recall",
+    "chat",
+    "quiz"
+   ],
+   "intro": {
+    "lead": "числа — самая необычная часть французского. но у них есть своя логика.",
+    "facts": [
+     [
+      "логика 70–99",
+      "70 — это 60+10, 80 — это 4×20, 90 — это 4×20+10. так считали ещё в средние века."
+     ],
+     [
+      "бельгия и швейцария",
+      "в бельгии и романской швейцарии 70 — septante, 90 — nonante. а в некоторых швейцарских кантонах 80 — huitante."
+     ],
+     [
+      "слова-приблизители",
+      "суффикс -aine делает число приблизительным: une dizaine, une vingtaine, une centaine — «около десяти, двадцати, ста»."
+     ]
+    ],
+    "tip": "сначала выучи десятки по порядку: vingt, trente, quarante, cinquante, soixante. дальше 70, 80 и 90 собираются сами."
+   },
+   "words": [
+    "w_zero",
+    "w_un",
+    "w_deux",
+    "w_trois",
+    "w_quatre",
+    "w_cinq",
+    "w_six",
+    "w_sept",
+    "w_huit",
+    "w_neuf",
+    "w_dix",
+    "w_onze",
+    "w_douze",
+    "w_seize",
+    "w_vingt",
+    "w_trente",
+    "w_quarante",
+    "w_soixante",
+    "w_soixante_dix",
+    "w_quatre_vingts",
+    "w_quatre_vingt_dix",
+    "w_cent",
+    "w_combien",
+    "w_euro",
+    "w_une_dizaine"
+   ],
+   "chat": {
+    "mode": "ai",
+    "scenario": "Ты продавец фруктов на рынке в париже. Ученик покупает у тебя клубнику. Называй цены и количество числами и спрашивай, сколько ему нужно.",
+    "goal": "спросить цену и назвать количество числами",
+    "targetWords": [
+     "w_combien",
+     "w_euro",
+     "w_deux",
+     "w_dix",
+     "w_vingt"
+    ],
+    "maxTurns": 6,
+    "opening": "bonjour ! les fraises, c'est cinq euros la barquette. vous en voulez combien ?",
+    "hint": "назови число и спроси цену",
+    "fallback": {
+     "bot": "bonjour ! les fraises, c'est cinq euros la barquette. vous en voulez combien ?",
+     "accept": [
+      "un",
+      "deux",
+      "trois",
+      "quatre",
+      "cinq",
+      "six",
+      "sept",
+      "huit",
+      "neuf",
+      "dix"
+     ],
+     "reply": "très bien ! ça fait dix euros, s'il vous plaît.",
+     "sample": "deux, s'il vous plaît. c'est combien ?",
+     "sampleRu": "две, пожалуйста. сколько стоит?"
+    }
+   }
+  },
+  {
+   "id": "a1-family",
+   "title": "Семья и люди",
+   "status": "ready",
+   "durationMin": 14,
+   "tags": [
+    "семья",
+    "люди"
+   ],
+   "steps": [
+    "intro",
+    "learn",
+    "recall",
+    "chat",
+    "quiz"
+   ],
+   "intro": {
+    "lead": "семья во франции — это ещё и воскресный обед.",
+    "facts": [
+     [
+      "воскресный обед",
+      "традиционно семья собирается за столом по воскресеньям: долгий обед, на котором обсуждают всё подряд."
+     ],
+     [
+      "belle- и beau-",
+      "belle-mère и beau-père означают и «тёщу/свекровь» и «тестя/свёкра», и «мачеху» и «отчима». какое значение — понятно из контекста."
+     ],
+     [
+      "pacs",
+      "во франции есть pacs — гражданский союз, появившийся в 1999 году. многие пары выбирают его вместо брака."
+     ]
+    ],
+    "tip": "mon, ma, mes выбирают по роду вещи, а не владельца: mon père, ma mère, mes parents."
+   },
+   "words": [
+    "w_famille",
+    "w_pere",
+    "w_mere",
+    "w_maman",
+    "w_papa",
+    "w_parents",
+    "w_frere",
+    "w_soeur",
+    "w_fils",
+    "w_fille",
+    "w_grand_pere",
+    "w_grand_mere",
+    "w_mari",
+    "w_femme",
+    "w_enfant",
+    "w_bebe",
+    "w_oncle",
+    "w_tante",
+    "w_cousin",
+    "w_ami",
+    "w_copain",
+    "w_homme",
+    "w_mon",
+    "w_jai"
+   ],
+   "chat": {
+    "mode": "ai",
+    "scenario": "Ты Леа, подруга ученика. Ты показываешь семейное фото и расспрашиваешь ученика про его семью.",
+    "goal": "рассказать, кто есть в семье (j'ai un frère, ma mère...)",
+    "targetWords": [
+     "w_frere",
+     "w_soeur",
+     "w_pere",
+     "w_mere",
+     "w_jai",
+     "w_mon"
+    ],
+    "maxTurns": 6,
+    "opening": "regarde, c'est ma famille ! ici, c'est mon père et ma mère. et toi, tu as des frères ou des sœurs ?",
+    "hint": "расскажи про свою семью",
+    "fallback": {
+     "bot": "regarde, c'est ma famille ! ici, c'est mon père et ma mère. et toi, tu as des frères ou des sœurs ?",
+     "accept": [
+      "frère",
+      "soeur",
+      "sœur",
+      "j'ai",
+      "oui",
+      "non",
+      "fils",
+      "fille",
+      "père",
+      "mère"
+     ],
+     "reply": "ah, super ! ta famille a l'air sympa.",
+     "sample": "j'ai un frère et une sœur.",
+     "sampleRu": "у меня есть брат и сестра."
+    }
+   }
+  },
+  {
+   "id": "a1-colors",
+   "title": "Цвета, предметы, одежда",
+   "status": "ready",
+   "durationMin": 16,
+   "tags": [
+    "цвета",
+    "одежда",
+    "вещи"
+   ],
+   "steps": [
+    "intro",
+    "learn",
+    "recall",
+    "chat",
+    "quiz"
+   ],
+   "intro": {
+    "lead": "париж называют столицей моды — и это не просто слова.",
+    "facts": [
+     [
+      "fashion week",
+      "paris fashion week проходит дважды в год — весной и осенью: здесь показывают коллекции chanel, dior, louis vuitton и других домов."
+     ],
+     [
+      "la marinière",
+      "тельняшка в полоску — это marinière: в 1858 году такую форму закрепили для французских моряков, а позже её полюбила мода."
+     ],
+     [
+      "цвета в выражениях",
+      "французский любит цветные выражения: voir la vie en rose, rire jaune, avoir une peur bleue — «до смерти испугаться»."
+     ]
+    ],
+    "tip": "цвета согласуются с родом: une robe rouge, но orange и marron не меняются: des chaussures marron."
+   },
+   "words": [
+    "w_rouge",
+    "w_bleu",
+    "w_vert",
+    "w_jaune",
+    "w_noir",
+    "w_blanc",
+    "w_gris",
+    "w_rose",
+    "w_orange",
+    "w_marron",
+    "w_livre",
+    "w_stylo",
+    "w_portable",
+    "w_cle",
+    "w_sac",
+    "w_robe",
+    "w_jupe",
+    "w_pantalon",
+    "w_chemise",
+    "w_manteau",
+    "w_chapeau",
+    "w_chaussures",
+    "w_lunettes",
+    "w_pull",
+    "w_echarpe",
+    "w_parapluie"
+   ],
+   "chat": {
+    "mode": "ai",
+    "scenario": "Ты продавец в магазине одежды в париже. Ученик ищет вещь. Обсудите, что именно ему нужно и какого цвета.",
+    "goal": "назвать вещь и цвет (une robe rouge)",
+    "targetWords": [
+     "w_robe",
+     "w_pantalon",
+     "w_manteau",
+     "w_rouge",
+     "w_bleu",
+     "w_noir"
+    ],
+    "maxTurns": 6,
+    "opening": "bonjour ! vous cherchez quelque chose ? un pantalon, une robe, un manteau ?",
+    "hint": "назови вещь и цвет",
+    "fallback": {
+     "bot": "bonjour ! vous cherchez quelque chose ? un pantalon, une robe, un manteau ?",
+     "accept": [
+      "robe",
+      "jupe",
+      "pantalon",
+      "manteau",
+      "chemise",
+      "pull",
+      "chapeau",
+      "chaussures",
+      "écharpe",
+      "lunettes",
+      "rouge",
+      "bleu",
+      "noir",
+      "blanc"
+     ],
+     "reply": "très bien ! je vous l'apporte tout de suite.",
+     "sample": "je voudrais une robe rouge, s'il vous plaît.",
+     "sampleRu": "я бы хотел красное платье, пожалуйста."
+    }
+   }
+  },
+  {
+   "id": "a1-days",
+   "title": "Дни недели и месяцы",
+   "status": "ready",
+   "durationMin": 16,
+   "tags": [
+    "время",
+    "календарь"
+   ],
+   "steps": [
+    "intro",
+    "learn",
+    "recall",
+    "chat",
+    "quiz"
+   ],
+   "intro": {
+    "lead": "во франции у каждого дня недели своя репутация.",
+    "facts": [
+     [
+      "закрытые музеи",
+      "лувр закрыт по вторникам, а музей д'орсе — по понедельникам. проверяй день недели, прежде чем идти."
+     ],
+     [
+      "революционный календарь",
+      "в 1793 году революционеры ввели десятидневную неделю и новые названия месяцев вроде термидора и брюмера. календарь продержался около двенадцати лет."
+     ],
+     [
+      "faire le pont",
+      "если праздник выпадает на четверг, французы часто берут пятницу и «делают мост» — faire le pont. получаются четыре выходных подряд."
+     ]
+    ],
+    "tip": "дни недели и месяцы пишутся с маленькой буквы: lundi, janvier."
+   },
+   "words": [
+    "w_lundi",
+    "w_mardi",
+    "w_mercredi",
+    "w_jeudi",
+    "w_vendredi",
+    "w_samedi",
+    "w_dimanche",
+    "w_semaine",
+    "w_weekend",
+    "w_aujourdhui",
+    "w_demain",
+    "w_hier",
+    "w_an",
+    "w_mois",
+    "w_janvier",
+    "w_fevrier",
+    "w_mars",
+    "w_avril",
+    "w_mai",
+    "w_juin",
+    "w_juillet",
+    "w_aout",
+    "w_septembre",
+    "w_octobre",
+    "w_novembre",
+    "w_decembre",
+    "w_anniversaire"
+   ],
+   "chat": {
+    "mode": "ai",
+    "scenario": "Ты Жюльен, друг ученика. Ты предлагаешь встретиться на этой неделе и спрашиваешь, в какой день ученик свободен.",
+    "goal": "назвать день недели и договориться о встрече",
+    "targetWords": [
+     "w_lundi",
+     "w_samedi",
+     "w_dimanche",
+     "w_semaine",
+     "w_demain"
+    ],
+    "maxTurns": 6,
+    "opening": "salut ! on se voit cette semaine ? tu es libre quel jour ?",
+    "hint": "назови день недели",
+    "fallback": {
+     "bot": "salut ! on se voit cette semaine ? tu es libre quel jour ?",
+     "accept": [
+      "lundi",
+      "mardi",
+      "mercredi",
+      "jeudi",
+      "vendredi",
+      "samedi",
+      "dimanche",
+      "demain"
+     ],
+     "reply": "parfait ! alors, c'est noté. à bientôt !",
+     "sample": "je suis libre samedi.",
+     "sampleRu": "я свободен в субботу."
+    }
+   }
+  },
+  {
+   "id": "a1-food",
+   "title": "Еда и напитки",
+   "status": "ready",
+   "durationMin": 17,
+   "tags": [
+    "еда",
+    "кафе"
+   ],
+   "steps": [
+    "intro",
+    "learn",
+    "recall",
+    "chat",
+    "quiz"
+   ],
+   "intro": {
+    "lead": "еда во франции — часть культуры: в 2010 году юнеско внесло гастрономическую трапезу французов в список нематериального наследия.",
+    "facts": [
+     [
+      "три приёма пищи",
+      "завтрак лёгкий: кофе и тартинка с маслом. обед и ужин основательные. между ними почти не едят — только дети на полдник, le goûter."
+     ],
+     [
+      "булочная",
+      "в булочную ходят каждый день: хлеб лучше брать свежим и съедать в тот же день. в небольших городах у пекаря бывает выходной."
+     ],
+     [
+      "сыр",
+      "во франции более тысячи видов сыра. его подают перед десертом, а не вместо него."
+     ]
+    ],
+    "tip": "заказывай словами je voudrais — это вежливо. je veux — «я хочу» — звучит грубо."
+   },
+   "words": [
+    "w_pain",
+    "w_baguette",
+    "w_croissant",
+    "w_fromage",
+    "w_beurre",
+    "w_oeuf",
+    "w_lait",
+    "w_cafe",
+    "w_the",
+    "w_eau",
+    "w_vin",
+    "w_pomme",
+    "w_fraise",
+    "w_poulet",
+    "w_poisson",
+    "w_soupe",
+    "w_salade",
+    "w_frites",
+    "w_sucre",
+    "w_sel",
+    "w_chocolat",
+    "w_gateau",
+    "w_crepe",
+    "w_petit_dejeuner",
+    "w_bon_appetit",
+    "w_sante",
+    "w_je_voudrais",
+    "w_laddition",
+    "w_jai_faim"
+   ],
+   "chat": {
+    "mode": "ai",
+    "scenario": "Ты официант в парижском кафе. Ученик делает заказ. Спрашивай, что он хочет поесть и выпить, в конце принеси счёт.",
+    "goal": "заказать еду и напиток (je voudrais…) и попросить счёт",
+    "targetWords": [
+     "w_je_voudrais",
+     "w_cafe",
+     "w_croissant",
+     "w_laddition",
+     "w_sil_vous_plait"
+    ],
+    "maxTurns": 6,
+    "opening": "bonjour ! vous désirez ?",
+    "hint": "закажи еду или напиток",
+    "fallback": {
+     "bot": "bonjour ! vous désirez ?",
+     "accept": [
+      "je voudrais",
+      "café",
+      "thé",
+      "eau",
+      "pain",
+      "croissant",
+      "fromage",
+      "salade",
+      "soupe",
+      "vin",
+      "crêpe",
+      "gâteau"
+     ],
+     "reply": "très bien ! ça arrive tout de suite.",
+     "sample": "je voudrais un café et un croissant, s'il vous plaît.",
+     "sampleRu": "мне кофе и круассан, пожалуйста."
+    }
+   }
+  }
+ ]
+}
