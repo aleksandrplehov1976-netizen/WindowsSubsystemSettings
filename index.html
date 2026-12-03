@@ -1240,7 +1240,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
 
   /* API для экрана изучения слов: Lexicon.add('à bientôt','до скорой встречи',{cat:'Фразы',note:''}) */
   window.Lexicon={
-    add(frText,ruText,o={}){const cat=o.cat?addCat(o.cat):'';db.items.unshift({id:db.next++,fr:frText,ru:ruText||'',note:o.note||'',cat:cat||''});save();renderAll();return true},
+    add(frText,ruText,o={}){window.sfx&&sfx('add');const cat=o.cat?addCat(o.cat):'';db.items.unshift({id:db.next++,fr:frText,ru:ruText||'',note:o.note||'',cat:cat||''});save();renderAll();return true},
     open:openBook,close:closeBook
   };
   window.lxSync=()=>render(P.x);
@@ -1343,7 +1343,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
   function gl(root){root.querySelectorAll('.glass').forEach(e=>{glassify(e,{light:!e.classList.contains('full')});if(e.classList.contains('jl'))jelly(e,{press:1.05,follow:.15,lim:.1})})}
   gl($('#lpTop'));gl(sheet);
   const setT=(b,t)=>{const g=b.querySelector('.gt');(g||b).textContent=t};
-  function setBar(el,btns){const b=el.querySelector('.lp-bar');b.innerHTML='';btns.forEach(x=>{const e=document.createElement('button');e.className='glass full jl lp-btn '+(x.c||'');e.textContent=x.t;e.onclick=()=>x.f(e);b.appendChild(e)});gl(b)}
+  function setBar(el,btns){const b=el.querySelector('.lp-bar');b.innerHTML='';btns.forEach(x=>{const e=document.createElement('button');e.className='glass full jl lp-btn '+(x.c||'');e.textContent=x.t;e.onclick=()=>{if(!el.classList.contains('out'))x.f(e)};b.appendChild(e)});gl(b)}
   const wordHead=w=>`<div class="lp-word"><div class="lp-fr" style="font-size:${w.fr.length>9?42:72}px">${esc(w.fr)}</div><button class="glass full jl lp-spk" data-say="${esc(w.fr)}" aria-label="озвучить">${SPK}</button></div>`;
   const wordCard=w=>`<div class="lp-img">иллюстрация</div><div class="lp-cap">как применять слово</div>${wordHead(w)}
 <div class="lp-meta"><span class="lp-ipa">${esc(w.ipa)}</span><span class="glass lp-pill">${esc(w.pos)}</span></div>
@@ -1360,7 +1360,7 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
       el.innerHTML=`<div class="lp-center"><div class="lp-cap">помнишь это слово?</div>${wordHead(w)}<div class="lp-ipa">${esc(w.ipa)}</div><div class="glass lp-card lp-revc"><div class="lp-cap" style="margin:0">нажми, чтобы увидеть перевод</div></div></div><div class="lp-bar"></div>`;gl(el);
       const c=el.querySelector('.lp-revc');let shown=false;
       const rev=()=>{if(shown)return;shown=true;c.innerHTML=`<div class="lp-big">${esc(w.ru)}</div><button class="lp-more" data-more>подробнее</button>`;c.style.cursor='default';
-        setBar(el,[{t:'не помню',f:()=>{st.rt++;next()}},{t:'помню',c:'blue',f:()=>{st.rt++;st.r++;next()}}])};
+        setBar(el,[{t:'не помню',f:()=>{st.rt++;next()}},{t:'помню',c:'blue',f:()=>{window.sfx&&sfx('ok');st.rt++;st.r++;next()}}])};
       c.onclick=rev;setBar(el,[{t:'показать перевод',c:'blue',f:rev}]);setTimeout(()=>speak(w.fr),400)},
     chat(el,s){const c=s.c,F=c.fallback||c,key=CFG.GROQ_KEY;let done=false,busy=false,turns=0,useAi=c.mode==="ai"&&key&&!/PASTE/.test(key);const hist=[];
       const nm=t=>String(t||"").replace(/\{name\}/g,CFG.USER_NAME);
@@ -1382,10 +1382,10 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
       const send=async()=>{const v=inp.value.trim();if(!v||done||busy)return;add(v,'me');inp.value='';
         if(useAi){busy=true;hist.push({role:'user',content:v});const ty=add('…');ty.style.opacity=.5;
           try{const o=await groq();ty.remove();const rp=nm(o.reply);hist.push({role:'assistant',content:rp});turns++;add(rp);speak(rp);if(o.note)note(o.note);
-            if(o.done||turns>=(c.maxTurns||6)){st.chat=1;fin()}}
+            if(o.done||turns>=(c.maxTurns||6)){window.sfx&&sfx('ok');st.chat=1;fin()}}
           catch(e){console.warn(e);ty.remove();useAi=false;note('нет связи с ИИ — переходим к простому режиму');if(F.bot)startScripted()}
           busy=false;return}
-        if((F.accept||[]).some(k=>norm(v).includes(k))){st.chat=1;const rp=nm(F.reply||'très bien !');add(rp);speak(rp);fin()}else note('почти! попробуй ещё раз или нажми «не могу справиться»')};
+        if((F.accept||[]).some(k=>norm(v).includes(k))){st.chat=1;window.sfx&&sfx('ok');const rp=nm(F.reply||'très bien !');add(rp);speak(rp);fin()}else note('почти! попробуй ещё раз или нажми «не могу справиться»')};
       el.querySelector('.lp-send').onclick=send;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
       el.querySelector('.lp-skip').onclick=()=>{if(done||busy)return;if(F.sample){add(nm(F.sample));if(F.sampleRu)note(F.sampleRu);speak(nm(F.sample))}fin()}},
     quiz(el,s){const w=s.w;
@@ -1396,14 +1396,14 @@ document.documentElement.style.setProperty('--tb-max-width',TB_CFG.width+'px');
       el.querySelectorAll('.lp-opt').forEach(b=>b.addEventListener('click',()=>{if(locked)return;locked=true;st.q++;const ok=b.dataset.o===w.ru;
         b.style.setProperty('--gfill',ok?'rgba(52,199,89,.32)':'rgba(255,59,48,.24)');
         if(ok)st.qo++;else el.querySelectorAll('.lp-opt').forEach(x=>{if(x.dataset.o===w.ru)x.style.setProperty('--gfill','rgba(52,199,89,.32)')});
-        if(ok)speak(w.fr);
+        window.sfx&&sfx(ok?'ok':'no');if(ok)setTimeout(()=>{if(!el.classList.contains('out'))speak(w.fr)},450);
         setBar(el,[{t:'подробнее',f:()=>openSheet(w)},{t:'дальше',c:'blue',f:next}])}))},
-    done(el){window.saveProg&&saveProg(L.id,{pct:100,r:st.r,rt:st.rt,q:st.qo,qt:st.q,chat:st.chat});el.innerHTML=`<div class="lp-center"><div class="glass full lp-ok">${CK}</div><h2 class="lp-h2">урок пройден</h2><p class="lp-sub">слов изучено: ${L.words.length}<br>вспомнил: ${st.r} из ${st.rt} · верных ответов: ${st.qo} из ${st.q}</p></div><div class="lp-bar"></div>`;gl(el);
+    done(el){window.sfx&&sfx('done');window.saveProg&&saveProg(L.id,{pct:100,r:st.r,rt:st.rt,q:st.qo,qt:st.q,chat:st.chat});el.innerHTML=`<div class="lp-center"><div class="glass full lp-ok">${CK}</div><h2 class="lp-h2">урок пройден</h2><p class="lp-sub">слов изучено: ${L.words.length}<br>вспомнил: ${st.r} из ${st.rt} · верных ответов: ${st.qo} из ${st.q}</p></div><div class="lp-bar"></div>`;gl(el);
       setBar(el,[{t:'готово',c:'blue',f:closePlayer}])}
   };
   function show(i){
     if(i>=steps.length)return;const s=steps[i];idx=i;
-    const old=body.firstElementChild;if(old){old.classList.add('out');setTimeout(()=>old.remove(),230)}
+    [...body.children].forEach(old=>{if(old.classList.contains('out'))return;old.classList.add('out');setTimeout(()=>old.remove(),230)});
     const el=document.createElement('div');el.className='lp-step';if(s.w)el._w=s.w;body.appendChild(el);R[s.t](el,s);
     fill.style.width=(i/(steps.length-1)*100)+'%';
   }
@@ -1452,6 +1452,40 @@ els.forEach(e=>{
   const panes=[...e.sheet.querySelectorAll('.pane')];
   makeSeg(e.sheet.querySelector('.sgw'),['Основное','Интересное'],i=>panes.forEach((p,k)=>p.classList.toggle('on',k===i)));
 });
+</script>
+<script>
+/* ===== ЗВУКИ: синтез через Web Audio, без файлов. sfx('tap'|'add'|'ok'|'no'|'done') ===== */
+(function(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  let ctx=null,out=null,pending=null;
+  function init(){if(!ctx){ctx=new AC();out=ctx.createGain();out.gain.value=.7;out.connect(ctx.destination)}if(ctx.state!=='running')ctx.resume().catch(()=>{})}
+  /* нота: частота, задержка, длительность, громкость, конечная частота */
+  function note(f,at,dur,vol,to){
+    const t=ctx.currentTime+at,o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.02);
+  }
+  const S={
+    tap(){note(520,0,.055,.22,180)},
+    add(){note(660,0,.09,.2);note(990,.07,.16,.22)},
+    ok(){[[784,0],[1175,.09]].forEach(([f,a])=>{note(f,a,.3,.26);note(f*2,a,.16,.05)})},
+    no(){note(260,0,.13,.25,220);note(196,.11,.2,.25,165)},
+    done(){[523,659,784,1047].forEach((f,i)=>{note(f,i*.09,i===3?.6:.22,.24);note(f*2,i*.09,.18,.04)})}
+  };
+  const P={tap:0,add:1,ok:2,no:2,done:3};
+  /* за одно действие играет только самый важный звук */
+  window.sfx=function(n){
+    try{init();if(!pending)setTimeout(()=>{const k=pending;pending=null;S[k]()},0);
+      if(!pending||P[n]>P[pending])pending=n}catch(_){}
+  };
+  addEventListener('pointerdown',()=>{try{init()}catch(_){}},true);
+  addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('button,.lp-revc,.lrow');
+    if(!b||b.disabled||b.matches('.lp-spk'))return;
+    sfx('tap');if(navigator.vibrate)navigator.vibrate(8);
+  },true);
+})();
 </script>
 </body>
 </html>
